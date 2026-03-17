@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "start": "serve -s dist -l $PORT",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -23,14 +24,15 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^3.8.0",
+    "serve": "^14.2.6",
     "tailwind-merge": "^3.5.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
     "@types/papaparse": "^5.5.2",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "@types/xlsx": "^0.0.35",
     "@vitejs/plugin-react": "^4.6.0",
     "autoprefixer": "^10.4.27",

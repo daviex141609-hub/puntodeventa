@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { POSConfig, PAISES_CONFIG } from "../types";
 import { insforge } from "../lib/insforge";
-import { Settings, Database, Save, CheckCircle2, Search, Building2, PlayCircle } from "lucide-react";
+import { Settings, Database, Save, CheckCircle2, Search, Building2, PlayCircle, Globe2 } from "lucide-react";
 
 interface Props {
   config: POSConfig;
@@ -26,8 +26,6 @@ export const ConfigSection = ({ config, onUpdate }: Props) => {
 
   const handleInitDB = async () => {
     setCargandoDB(true);
-    // Explicación al usuario: El SDK de frontend no suele tener permisos para CREATE TABLE.
-    // Proporcionamos el SQL para que lo ejecuten en su consola de Insforge/Supabase.
     setMensaje({ texto: "Copia el SQL de la consola para inicializar.", tipo: 'exito' });
     console.log(`
       -- EJECUTA ESTO EN TU CONSOLA SQL (INSFORGE O SUPABASE):
@@ -135,112 +133,172 @@ export const ConfigSection = ({ config, onUpdate }: Props) => {
   };
 
   return (
-    <div className="p-4 max-w-4xl mx-auto space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500 pb-20 overflow-y-auto max-h-screen custom-scrollbar">
-      <div className="flex items-center gap-2 mb-2">
-        <Settings className="text-primary" size={24} />
-        <div>
-          <h2 className="text-lg font-black uppercase tracking-tight">Configuración</h2>
-          <p className="text-[10px] text-muted-foreground font-medium">Gestión de identidad y conectividad.</p>
+    <div className="p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500 pb-32 overflow-y-auto max-h-screen custom-scrollbar">
+      
+      {/* Header Fijo */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between glass-card p-6 rounded-[2.5rem] border border-white/20 dark:border-white/5 shadow-xl gap-4">
+        <div className="flex items-center gap-4">
+          <div className="p-4 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg shadow-indigo-500/20 text-white">
+            <Settings size={28} className="animate-[spin_4s_linear_infinite]" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-black uppercase tracking-tight text-foreground">Ajustes del Sistema</h2>
+            <p className="text-[11px] text-muted-foreground font-bold tracking-widest mt-1 uppercase flex items-center gap-2">
+               <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+               Identidad, conectividad y parámetros globales
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full md:w-auto flex items-center gap-3 p-2 bg-white/40 dark:bg-black/20 rounded-[1.5rem] border border-white/30 dark:border-white/5 shadow-inner">
+          <div className="relative flex-1 md:w-64">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+            <input 
+              placeholder="Buscar ID de negocio (Sync)..."
+              value={busquedaNegocio}
+              onChange={e => setBusquedaNegocio(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 bg-transparent rounded-xl border border-transparent focus:border-indigo-500 outline-none text-sm font-bold transition-all"
+            />
+          </div>
+          <button onClick={buscarNegocio} className="px-6 py-3 bg-indigo-500 text-white rounded-xl font-black text-[11px] uppercase tracking-widest shadow-lg shadow-indigo-500/30 hover:scale-105 active:scale-95 transition-all">
+            CARGAR
+          </button>
         </div>
       </div>
 
-      <div className="bg-primary/5 p-3 rounded-xl border border-primary/10 flex items-center gap-2">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-primary/40" size={14} />
-          <input 
-            placeholder="Buscar negocio..."
-            value={busquedaNegocio}
-            onChange={e => setBusquedaNegocio(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-background rounded-lg border border-transparent focus:border-primary outline-none text-xs font-bold"
-          />
-        </div>
-        <button onClick={buscarNegocio} className="px-4 py-2 bg-primary text-white rounded-lg font-black text-[10px] uppercase">CARGAR</button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-card p-4 rounded-xl border border-border space-y-3">
-          <h3 className="text-xs font-black flex items-center gap-2 uppercase tracking-widest text-primary">
-            <Building2 size={14} /> Región
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Panel General */}
+        <div className="glass-card p-8 rounded-[3rem] border border-white/20 dark:border-white/5 shadow-xl space-y-8 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
+             <Building2 size={120} />
+          </div>
+          
+          <h3 className="text-sm font-black flex items-center gap-3 uppercase tracking-[0.2em] text-indigo-500 relative">
+            <div className="p-2.5 bg-indigo-500/10 rounded-xl"><Globe2 size={18} /></div> 
+            Región e Identidad
           </h3>
-          <div className="space-y-3">
-            <div>
-              <label className="text-[9px] font-black uppercase text-muted-foreground block mb-1">Nombre Comercial</label>
+          
+          <div className="space-y-6 relative">
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">Nombre Comercial Registrado</label>
               <input 
                 value={localConfig.nombreNegocio || ""}
                 onChange={e => setLocalConfig({...localConfig, nombreNegocio: e.target.value})}
-                className="w-full p-2 bg-secondary/50 rounded-lg outline-none font-bold text-sm"
+                className="w-full px-5 py-4 bg-white/50 dark:bg-black/20 rounded-2xl border border-border/50 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 font-bold text-sm transition-all"
+                placeholder="Ej. Mi Tienda Express"
               />
             </div>
-            <div>
-              <label className="text-[9px] font-black uppercase text-muted-foreground block mb-1">País</label>
+            
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">País / Localización</label>
               <select 
                 value={localConfig.pais}
                 onChange={e => handlePaisChange(e.target.value)}
-                className="w-full p-2 bg-secondary/50 rounded-lg outline-none font-bold text-xs"
+                className="w-full px-5 py-4 bg-white/50 dark:bg-black/20 rounded-2xl border border-border/50 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 font-bold text-sm transition-all appearance-none cursor-pointer"
               >
                 {Object.keys(PAISES_CONFIG).map(p => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="text-[9px] font-black uppercase text-muted-foreground block mb-1">Simbolo</label>
-                <input value={localConfig.simbolo} onChange={e => setLocalConfig({...localConfig, simbolo: e.target.value})} className="w-full p-2 bg-secondary/30 rounded-lg text-center font-black" />
+            
+            <div className="grid grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">Símbolo Divisa</label>
+                <input 
+                  value={localConfig.simbolo} 
+                  onChange={e => setLocalConfig({...localConfig, simbolo: e.target.value})} 
+                  className="w-full px-5 py-4 bg-white/50 dark:bg-black/20 rounded-2xl border border-border/50 outline-none focus:border-indigo-500 text-center font-black text-lg transition-all" 
+                />
               </div>
-              <div>
-                <label className="text-[9px] font-black uppercase text-muted-foreground block mb-1">Tasa %</label>
-                <input type="number" value={localConfig.impuestoValor} onChange={e => setLocalConfig({...localConfig, impuestoValor: parseFloat(e.target.value)})} className="w-full p-2 bg-secondary/30 rounded-lg text-right font-black" />
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">Tasa IVA/IGV %</label>
+                <input 
+                  type="number" 
+                  value={localConfig.impuestoValor} 
+                  onChange={e => setLocalConfig({...localConfig, impuestoValor: parseFloat(e.target.value)})} 
+                  className="w-full px-5 py-4 bg-white/50 dark:bg-black/20 rounded-2xl border border-border/50 outline-none focus:border-indigo-500 text-center font-black text-lg transition-all" 
+                />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-card p-4 rounded-xl border border-border space-y-3">
-          <h3 className="text-xs font-black flex items-center gap-2 uppercase tracking-widest text-blue-500">
-            <Database size={14} /> Cloud Sync
+        {/* Panel Base de Datos */}
+        <div className="glass-card p-8 rounded-[3rem] border border-white/20 dark:border-white/5 shadow-xl space-y-8 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
+             <Database size={120} />
+          </div>
+          
+          <h3 className="text-sm font-black flex items-center gap-3 uppercase tracking-[0.2em] text-blue-500 relative">
+            <div className="p-2.5 bg-blue-500/10 rounded-xl"><Database size={18} /></div> 
+            Cloud Sync (Nube)
           </h3>
-          <div className="space-y-3">
-            <div>
-              <label className="text-[9px] font-black uppercase text-muted-foreground block mb-1">API URL</label>
-              <input value={localConfig.insforgeUrl || ""} onChange={e => setLocalConfig({...localConfig, insforgeUrl: e.target.value})} className="w-full p-2 bg-secondary/30 rounded-lg text-[10px] font-mono" />
+          
+          <div className="space-y-6 relative">
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">API URL (Supabase/Insforge)</label>
+              <input 
+                 value={localConfig.insforgeUrl || ""} 
+                 onChange={e => setLocalConfig({...localConfig, insforgeUrl: e.target.value})} 
+                 className="w-full px-5 py-4 bg-blue-500/5 dark:bg-blue-500/10 rounded-2xl border border-blue-500/20 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-[11px] font-mono transition-all" 
+                 placeholder="https://xyz.supabase.co"
+              />
             </div>
-            <div>
-              <label className="text-[9px] font-black uppercase text-muted-foreground block mb-1">API Key</label>
-              <input type="password" value={localConfig.insforgeKey || ""} onChange={e => setLocalConfig({...localConfig, insforgeKey: e.target.value})} className="w-full p-2 bg-secondary/30 rounded-lg text-[10px] font-mono" />
+            
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">API / ANON KEY</label>
+              <input 
+                 type="password" 
+                 value={localConfig.insforgeKey || ""} 
+                 onChange={e => setLocalConfig({...localConfig, insforgeKey: e.target.value})} 
+                 className="w-full px-5 py-4 bg-blue-500/5 dark:bg-blue-500/10 rounded-2xl border border-blue-500/20 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-[11px] font-mono transition-all" 
+                 placeholder="eyJhbGciOiJIUzI1NiIsInR..."
+              />
             </div>
-            <div className="p-2 bg-blue-500/5 rounded-lg border border-blue-500/10">
-              <p className="text-[9px] leading-tight text-blue-700">Los cambios se sincronizan en la tabla 'configuraciones' de tu base de datos central.</p>
+            
+            <div className="p-5 bg-blue-500/10 rounded-2xl border border-blue-500/20 backdrop-blur-sm relative overflow-hidden flex gap-4 mt-6">
+              <div className="w-1 absolute left-0 top-0 bottom-0 bg-blue-500" />
+              <div className="flex-1">
+                <p className="text-[11px] font-bold leading-relaxed text-blue-700 dark:text-blue-300 relative z-10">
+                  Asegúrate de configurar correctamente los parámetros para activar el autoguardado en la nube. Los cambios locales se sincronizarán con la tabla <code className="font-mono bg-blue-500/20 px-1 rounded">configuraciones</code>.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-orange-500/5 border border-orange-500/20 p-4 rounded-xl flex items-center justify-between">
-        <div className="flex gap-3 items-center">
-          <PlayCircle className="text-orange-500" size={24} />
+      <div className="glass-card bg-orange-500/5 dark:bg-orange-500/10 border border-orange-500/20 p-8 rounded-[2.5rem] flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+        <div className="flex gap-4 items-center text-center sm:text-left">
+          <div className="p-4 bg-orange-500/20 text-orange-500 rounded-2xl hidden sm:block">
+             <PlayCircle size={28} />
+          </div>
           <div>
-            <p className="text-xs font-black uppercase">¿Base de Datos Nueva?</p>
-            <p className="text-[9px] text-muted-foreground">Inicializa el esquema de tablas necesario para este POS.</p>
+            <p className="text-sm font-black uppercase tracking-wider text-orange-600 dark:text-orange-400">¿Inicializar Base de Datos?</p>
+            <p className="text-[11px] text-muted-foreground font-bold mt-1">Crea el esquema y las tablas necesarias en tu proyecto si es nuevo.</p>
           </div>
         </div>
         <button 
           onClick={handleInitDB} 
           disabled={cargandoDB}
-          className="px-4 py-2 bg-orange-500 text-white rounded-lg font-black text-[10px] uppercase shadow-lg shadow-orange-500/20"
+          className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-orange-500 to-rose-500 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all text-center"
         >
           PREPARAR TABLAS
         </button>
       </div>
 
-      <div className="flex justify-end pt-2">
-        <button onClick={handleSave} className="px-8 py-3 bg-primary text-white rounded-xl font-black text-sm shadow-lg shadow-primary/20 flex items-center gap-2">
-          <Save size={16} /> GUARDAR CONFIGURACIÓN
+      <div className="flex justify-center md:justify-end pt-8">
+        <button 
+          onClick={handleSave} 
+          className="w-full md:w-auto px-12 py-5 bg-gradient-to-r from-primary to-violet-600 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-2xl shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-1 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-3"
+        >
+          <Save size={20} /> GUARDAR PARÁMETROS GLOBALES
         </button>
       </div>
 
       {mensaje && (
-        <div className={`fixed bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 ${mensaje.tipo === 'exito' ? 'bg-green-500' : 'bg-destructive'} text-white rounded-full shadow-xl flex items-center gap-2 animate-in fade-in zoom-in-90 z-[200]`}>
-          <CheckCircle2 size={18} />
-          <span className="text-xs font-black uppercase tracking-tighter">{mensaje.texto}</span>
+        <div className={`fixed bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 ${mensaje.tipo === 'exito' ? 'bg-gradient-to-r from-emerald-500 to-teal-600' : 'bg-gradient-to-r from-red-500 to-rose-600'} text-white rounded-full shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 zoom-in-90 z-[200] backdrop-blur-md`}>
+          <CheckCircle2 size={24} />
+          <span className="text-sm font-black uppercase tracking-wider">{mensaje.texto}</span>
         </div>
       )}
     </div>
